@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic Complaint Portal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap');
+:root{--bg:#eef4f3;--ink:#12302e;--muted:#536b69;--line:#cadbd8;--brand:#0b5d5a;--deep:#063b39;--accent:#ffc62e}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(140deg,var(--deep),var(--brand));color:#fff;padding:24px 0 70px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--accent) 0 48px,transparent 48px 76px)}
+.wrap{max-width:760px;margin:auto;padding:0 20px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15}
+h1{font-size:clamp(2.1rem,7vw,3.2rem);font-weight:800;margin:8px 0}
+h2{font-size:1.5rem;margin-bottom:18px}
+header p{opacity:.9;font-size:1.1rem}
+nav{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap;background:rgba(255,255,255,.12);padding:6px;border-radius:40px;width:fit-content;max-width:100%}
+button,input,select,textarea{font:inherit;border-radius:10px;padding:11px 14px}
+button{background:var(--brand);color:#fff;border:0;font-weight:600;cursor:pointer;transition:filter .2s}
+button:hover{filter:brightness(1.15)}
+nav button{background:transparent;border-radius:30px}
+nav button[aria-current="page"]{background:var(--accent);color:var(--deep)}
+form>button{width:100%;padding:13px}
+input,select,textarea{display:block;width:100%;border:1.5px solid var(--line);background:#f9fcfb;color:var(--ink);margin:5px 0 16px;font-weight:400}
+label{font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main.wrap{margin-top:-36px;position:relative;margin-bottom:40px}
+section{display:none;background:#fff;padding:clamp(18px,5vw,32px);border-radius:18px;box-shadow:0 12px 32px rgba(6,59,57,.14)}
+section.active{display:block}
+.item{--s:#9a6700;--t:#fff4d1;border:1.5px solid var(--line);border-top:5px solid var(--s);border-radius:12px;padding:16px;margin-bottom:14px;overflow-wrap:anywhere}
+.item.Progress{--s:#1d5fa8;--t:#e2effc}
+.item.Resolved{--s:#1f7a47;--t:#dff3e7}
+.item small{color:var(--muted)}
+.badge{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:20px;background:var(--t);color:var(--s);font-weight:600}
+.msg:not(:empty){margin-top:14px;padding:12px;border-radius:10px;background:#fff4d1;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.stats>*{background:var(--bg);border-radius:10px;padding:14px;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Civic Complaint Portal</h1>
+  <p>Report a problem in your area and track it until it is fixed.</p>
+  <nav>
+    <button data-page="account" aria-current="page">Log in</button>
+    <button data-page="file">File complaint</button>
+    <button data-page="track">Track complaint</button>
+    <button data-page="admin">Admin</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="account" class="active">
+    <div id="authBox">
+      <h2 id="authTitle">Citizen log in</h2>
+      <form id="authForm">
+        <label id="nameRow" hidden>Full name <input id="uName" autocomplete="name"></label>
+        <label>Mobile number <input id="uPhone" type="tel" pattern="[0-9]{10}" title="Enter 10 digits" required></label>
+        <label>Password <input id="uPass" type="password" minlength="6" required></label>
+        <button id="authBtn">Log in</button>
+      </form>
+      <p class="msg" id="authMsg" role="status"></p>
+      <p style="margin-top:14px"><button type="button" id="switchMode">New here? Create an account</button></p>
+    </div>
+    <div id="profile" hidden>
+      <h2 id="hello"></h2>
+      <div id="mine"></div>
+      <button type="button" id="logout">Log out</button>
+    </div>
+  </section>
+
+  <section id="file">
+    <h2>File a complaint</h2>
+    <form id="complaintForm">
+      <label>Category
+        <select name="category">
+          <option>Roads and potholes</option><option>Water supply</option>
+          <option>Garbage and sanitation</option><option>Streetlights</option>
+          <option>Drainage and sewage</option><option>Other</option>
+        </select>
+      </label>
+      <label>Location or landmark <input name="location" required></label>
+      <label>Describe the problem <textarea name="description" rows="4" required></textarea></label>
+      <button>Submit complaint</button>
+    </form>
+    <p class="msg" id="formMsg" role="status"></p>
+  </section>
+
+  <section id="track">
+    <h2>Track a complaint</h2>
+    <form id="trackForm">
+      <label>Complaint ID <input id="trackId" placeholder="CMP-XXXXXX" required></label>
+      <button>Check status</button>
+    </form>
+    <div id="trackResult" style="margin-top:14px" role="status"></div>
+  </section>
+
+  <section id="admin">
+    <h2>Admin dashboard</h2>
+    <form id="loginForm">
+      <label>Passcode (demo: admin123) <input type="password" id="pass" required></label>
+      <button>Log in</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+    <div id="dashboard" hidden>
+      <div class="stats" id="stats"></div>
+      <label>Filter by status
+        <select id="filter"><option>All</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select>
+      </label>
+      <div id="list"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const STATUSES = ['Pending', 'In Progress', 'Resolved'];
+let complaints = [];
+try { complaints = JSON.parse(localStorage.getItem('complaints')) || []; } catch (e) {}
+
+function save() {
+  try { localStorage.setItem('complaints', JSON.stringify(complaints)); } catch (e) {}
+}
+// Escape user text so it cannot run as HTML
+function esc(t) {
+  return String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+function card(c, admin) {
+  return `<div class="item ${c.status.split(' ').pop()}">
+    <strong>${c.id}: ${esc(c.category)}</strong><br>
+    ${esc(c.description)}<br>
+    <small>${esc(c.location)}, filed on ${c.date}</small><br>
+    <span class="badge">${c.status}</span>
+    ${admin ? `<br><small>${esc(c.name)}, ${esc(c.phone)}</small>
+    <select data-id="${c.id}" aria-label="Update status of ${c.id}">
+      ${STATUSES.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}
+    </select>` : ''}
+  </div>`;
+}
+function render() {
+  $('#stats').innerHTML = `<strong>Total: ${complaints.length}</strong>` +
+    STATUSES.map(s => `<span>${s}: ${complaints.filter(c => c.status === s).length}</span>`).join('');
+  const f = $('#filter').value;
+  const shown = complaints.filter(c => f === 'All' || c.status === f);
+  $('#list').innerHTML = shown.map(c => card(c, true)).join('') || '<p>No complaints to show.</p>';
+}
+
+let users = [], me = null, registering = false;
+try {
+  users = JSON.parse(localStorage.getItem('users')) || [];
+  me = users.find(u => u.phone === sessionStorage.getItem('me')) || null;
+} catch (e) {}
+
+async function hash(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+function showAccount() {
+  $('#authBox').hidden = !!me;
+  $('#profile').hidden = !me;
+  $('nav [data-page="account"]').textContent = me ? 'My complaints' : 'Log in';
+  if (!me) return;
+  $('#hello').textContent = `Welcome, ${me.name}`;
+  $('#mine').innerHTML = complaints.filter(c => c.phone === me.phone).map(c => card(c)).join('')
+    || '<p>You have no complaints yet. Choose "File complaint" to report one.</p>';
+}
+function setSession(user) {
+  me = user;
+  try { user ? sessionStorage.setItem('me', user.phone) : sessionStorage.removeItem('me'); } catch (e) {}
+  showAccount();
+}
+$('#switchMode').onclick = () => {
+  registering = !registering;
+  $('#nameRow').hidden = !registering;
+  $('#uName').required = registering;
+  $('#authTitle').textContent = registering ? 'Create your account' : 'Citizen log in';
+  $('#authBtn').textContent = registering ? 'Create account' : 'Log in';
+  $('#switchMode').textContent = registering ? 'Already registered? Log in' : 'New here? Create an account';
+  $('#authMsg').textContent = '';
+};
+$('#authForm').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, phone = $('#uPhone').value, name = $('#uName').value.trim();
+  const pass = await hash(phone + ':' + $('#uPass').value);
+  let user = users.find(u => u.phone === phone);
+  if (registering) {
+    if (user) { $('#authMsg').textContent = 'This number is already registered. Log in instead.'; return; }
+    if (!name) { $('#authMsg').textContent = 'Enter your full name.'; return; }
+    user = { name, phone, pass };
+    users.push(user);
+    try { localStorage.setItem('users', JSON.stringify(users)); } catch (err) {}
+    $('#switchMode').click();
+  } else if (!user || user.pass !== pass) {
+    $('#authMsg').textContent = 'Wrong mobile number or password.';
+    return;
+  }
+  form.reset();
+  $('#authMsg').textContent = '';
+  setSession(user);
+};
+$('#logout').onclick = () => { $('#formMsg').textContent = ''; setSession(null); };
+
+function openPage(page) {
+  if (page === 'file' && !me) {
+    page = 'account';
+    $('#authMsg').textContent = 'Log in or create an account to file a complaint.';
+  }
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === page));
+  document.querySelectorAll('nav button').forEach(b =>
+    b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#trackResult').innerHTML = '';
+  render();
+  showAccount();
+}
+document.querySelector('nav').onclick = e => {
+  if (e.target.dataset.page) openPage(e.target.dataset.page);
+};
+showAccount();
+$('#complaintForm').onsubmit = e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  const id = 'CMP-' + Date.now().toString(36).slice(-6).toUpperCase();
+  if (!me) return openPage('file');
+  complaints.unshift({ ...data, name: me.name, phone: me.phone, id, status: 'Pending', date: new Date().toLocaleDateString('en-IN') });
+  save();
+  e.target.reset();
+  $('#formMsg').textContent = `Complaint submitted. Your ID is ${id}. Keep it to track the status.`;
+};
+$('#trackForm').onsubmit = e => {
+  e.preventDefault();
+  const id = $('#trackId').value.trim().toUpperCase();
+  const c = complaints.find(x => x.id === id);
+  $('#trackResult').innerHTML = c ? card(c) : '<p>No complaint found. Check the ID and try again.</p>';
+};
+$('#loginForm').onsubmit = e => {
+  e.preventDefault();
+  if ($('#pass').value !== 'admin123') { $('#loginMsg').textContent = 'Wrong passcode. Try again.'; return; }
+  $('#loginForm').hidden = true;
+  $('#dashboard').hidden = false;
+  render();
+};
+$('#filter').onchange = render;
+$('#list').onchange = e => {
+  const c = complaints.find(x => x.id === e.target.dataset.id);
+  if (c) { c.status = e.target.value; save(); render(); }
+};
+</script>
+</body>
+</html>
